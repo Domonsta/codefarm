@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>게시글 작성</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@700;400&family=Noto+Sans+KR:wght@700;400&display=swap" rel="stylesheet">
+    <style>
+        @font-face {
+            font-family: 'GongGothicMedium';
+            src: url('https://fastly.jsdelivr.net/gh/projectnoonnu/noonfonts_20-10@1.0/GongGothicMedium.woff') format('woff');
+            font-weight: normal;
+            font-style: normal;
+        }
+        body {
+            font-family: 'GongGothicMedium', 'Noto Sans KR', 'Inter', sans-serif;
+            background: #f7f7f7;
+        }
+        .logo-text {
+            font-family: 'GongGothicMedium', 'Noto Sans KR', 'Inter', sans-serif;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+        }
+        .nav-link {
+            transition: color 0.2s;
+        }
+        .nav-link.active, .nav-link:hover {
+            color: #16a34a;
+            font-weight: 700;
+        }
+        .job-card {
+            transition: box-shadow 0.2s, border-color 0.2s;
+            border-color: #34b98f;
+        }
+        .job-card:hover {
+            box-shadow: 0 4px 24px 0 rgba(22,163,74,0.08);
+            border-color: #1c6a39;
+        }
+    </style>
+</head>
+<body class="min-h-screen text-gray-800">
+<!-- Header -->
+<!-- Navigation -->
+<!-- navbar fragment 불러오기 -->
+<div th:replace="fragments/navbar :: navbarFragment"></div>
+
+<!-- script fragment 불러오기 -->
+<th:block th:replace="fragments/navbar :: navbarScripts"></th:block>
+<main class="max-w-5xl mx-auto px-4 py-4">
+    <div class="bg-white rounded-lg shadow-md p-3 mb-8">
+        <div class="flex flex-col gap-y-2 text-gray-700 text-base">
+            <h2 class="text-2xl font-bold text-blue-600 flex items-center ml-5">
+                <span class="mr-2">🖊️</span> 게시글 작성
+            </h2>
+            <form th:action="@{/boardpost/register}" th:object="${boardPostDTO}" method="post">
+                <div class="flex items-center mb-4">
+                    <label for="title" class="font-semibold w-24 flex-shrink-0">제목</label>
+                    <input type="text" class="flex-grow border border-gray-300 rounded-md py-2 px-3 focus:outline-none focus:ring-2 focus:ring-blue-500" id="title" th:field="*{title}" placeholder="제목을 입력하세요" required>
+                </div>
+                <div class="flex mb-4">
+                    <label for="content" class="font-semibold w-24 flex-shrink-0 pt-2">내용</label>
+                    <textarea class="flex-grow border border-gray-300 rounded-md py-2 px-3 resize-y focus:outline-none focus:ring-2 focus:ring-blue-500" id="content" th:field="*{content}" rows="10" placeholder="내용을 입력하세요" required></textarea>
+                </div>
+
+                <div class="flex items-center mb-6" th:if="${memberDTO != null and memberDTO.membershipTypeId == 1}">
+                    <div class="flex items-center ml-24">
+                        <input class="form-checkbox h-5 w-5 text-blue-600 rounded-md focus:ring-blue-500" type="checkbox" id="notice" th:field="*{notice}"/>
+                        <label class="ml-2 text-gray-700" for="notice">공지글</label>
+                    </div>
+                </div>
+
+                <div class="flex justify-center space-x-4 mt-8">
+                    <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-6 rounded focus:outline-none focus:shadow-outline transition-colors duration-200">
+                        작성 완료
+                    </button>
+                    <a href="/boardpost/list" class="bg-gray-500 hover:bg-gray-700 text-white font-semibold py-2 px-6 rounded focus:outline-none focus:shadow-outline transition-colors duration-200">
+                        목록으로
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</main>
+
+<footer class="w-full bg-gray-50 border-t border-gray-200 pt-12 pb-8">
+    <div class="max-w-5xl mx-auto px-4 ml-41 flex flex-col md:flex-row gap-8 md:gap-12 items-start">
+        <div class="flex-shrink-0 w-full md:w-80 flex items-center justify-center md:justify-start">
+            <div class="w-80 h-48 rounded-xl flex items-center justify-center">
+                <img src="/images/CodeFarmLOGO.png" alt="CodeFarm Logo" class="object-contain" />
+            </div>
+        </div>
+        <div class="flex-1 text-gray-800 text-base">
+            <div class="mb-2">
+                <span class="font-bold text-lg">CodeFarm</span>
+                <span class="ml-2">고객센터 <span class="font-semibold">02-7777-5000</span> <span class="text-gray-500 text-sm">(평일 09:00~19:00, 주말·공휴일 휴무)</span></span>
+            </div>
+            <div class="mb-2">
+                <span class="font-semibold">이메일 :</span>
+                <a href="mailto:help@codefarm.co.kr" class="text-blue-600 underline hover:text-blue-800">help@codefarm.co.kr</a>,
+                <span class="font-semibold">Fax :</span> 02-5545-0039(대표), <br><span class="font-semibold">02-6937-0035</span>(세금계산서)
+            </div>
+            <div class="mt-4 mb-2 leading-relaxed">
+                (주)코드팜, 우 : 97800, 부산광역시 해운대구 마린시티 골든빌 3층, 대표 : 김태우<br>
+                사업자등록 : <span class="font-semibold">113-86-25817</span>, 직업정보제공사업 : 부산 해운대 제 <span class="font-semibold">2025-6호</span>,<br>
+                통신판매업 : 제 <span class="font-semibold">2025-부산해운대-1847호</span>
+            </div>
+            <div class="mt-2 font-semibold text-gray-700">
+                Copyright © ㈜코드팜. All rights reserved.
+            </div>
+        </div>
+    </div>
+</footer>
+</body>
+</html>

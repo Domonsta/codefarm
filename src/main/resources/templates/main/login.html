@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>CodeFarm 로그인 페이지</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@700;400&family=Noto+Sans+KR:wght@700;400&display=swap" rel="stylesheet">
+  <style>
+    @font-face {
+      font-family: 'GongGothicMedium';
+      src: url('https://fastly.jsdelivr.net/gh/projectnoonnu/noonfonts_20-10@1.0/GongGothicMedium.woff') format('woff');
+      font-weight: normal;
+      font-style: normal;
+    }
+    body {
+      font-family: 'GongGothicMedium', 'Noto Sans KR', 'Inter', sans-serif;
+    }
+
+  </style>
+</head>
+<body class="bg-green-50 text-gray-800 min-h-screen">
+
+<div th:replace="fragments/navbar :: navbarFragment"></div>
+
+<th:block th:replace="fragments/navbar :: navbarScripts"></th:block>
+
+<!-- Main Section -->
+<main class="max-w-5xl mx-auto px-4 py-10">
+  <div class="flex flex-col md:flex-row items-center gap-10 bg-white p-8 rounded-3xl shadow-xl">
+    <!-- Image -->
+    <div class="w-[400px] h-[400px] flex items-center justify-center">
+      <img src="/images/CodeFARM.jpg" alt="CodeFarm" class="object-cover rounded-xl">
+    </div>
+
+    <!-- Login Form -->
+    <div class="flex-1">
+      <h1 class="text-5xl font-bold text-green-700 text-center mb-10">Login</h1>
+
+      <!-- 메시지 표시 영역 -->
+      <div th:if="${message}" class="text-green-600 text-center mb-4 text-lg font-semibold" th:text="${message}"></div>
+      <div th:if="${error}" class="text-red-600 text-center mb-4 text-lg font-semibold" th:text="${error}"></div>
+
+      <form th:action="@{/member/login}" method="post" autocomplete="off" class="flex flex-col gap-6">
+        <div class="flex items-center gap-4">
+          <label for="loginId" class="text-xl font-semibold text-green-800 w-20">ID</label>
+          <input
+                  id="loginId"
+                  name="loginId"
+                  type="text"
+                  required
+                  class="flex-1 px-4 py-3 rounded-md border-[3px] border-transparent bg-green-100/60 text-lg
+           hover:border-green-800 focus:border-green-800 focus:ring-0 outline-none transition"
+                  placeholder="ID를 입력하세요.">
+        </div>
+
+        <div class="flex items-center gap-4">
+          <label for="password" class="text-xl font-semibold text-green-800 w-20">P/W</label>
+          <input
+                  id="password"
+                  name="password"
+                  type="password"
+                  required
+                  class="flex-1 px-4 py-3 rounded-md border-[3px] border-transparent bg-green-100/60 text-lg
+           hover:border-green-800 focus:border-green-800 focus:ring-0 outline-none transition"
+                  placeholder="비밀번호를 입력하세요.">
+        </div>
+
+
+        <div class="flex justify-center">
+          <button type="submit"
+                  class="w-52 bg-red-400 hover:bg-red-600 text-white py-3 rounded-md text-xl font-semibold transition duration-200 focus:outline-none focus:ring-2 focus:ring-red-300">
+            로그인 ✔
+          </button>
+        </div>
+      </form>
+
+      <div class="text-center mt-6">
+        <a href="/member/join" class="text-green-700 font-semibold hover:underline">
+          ▶ 회원가입 하기
+        </a>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- Footer -->
+<footer class="w-full bg-gray-50 border-t border-gray-200 pt-12 pb-8">
+  <div class="max-w-5xl mx-auto px-4 flex flex-col md:flex-row gap-8 items-start">
+    <div class="flex-shrink-0 w-full md:w-80 flex items-center justify-center md:justify-start">
+      <img src="/images/CodeFarmLOGO.png" alt="CodeFarm Logo" class="w-80 h-48 object-contain" />
+    </div>
+    <div class="flex-1 text-gray-800 text-base">
+      <div class="mb-2">
+        <span class="font-bold text-lg">CodeFarm</span>
+        <span class="ml-2">고객센터 <span class="font-semibold">02-7777-5000</span>
+            <span class="text-gray-500 text-sm">(평일 09:00~19:00, 주말·공휴일 휴무)</span></span>
+      </div>
+      <div class="mb-2">
+        <span class="font-semibold">이메일 :</span>
+        <a href="mailto:help@codefarm.co.kr" class="text-blue-600 underline hover:text-blue-800">help@codefarm.co.kr</a>,
+        <span class="font-semibold">Fax :</span> 02-5545-0039(대표), <span class="font-semibold">02-6937-0035</span>(세금계산서)
+      </div>
+      <div class="mt-4 mb-2 leading-relaxed">
+        (주)코드팜, 우 : 97800, 부산광역시 해운대구 마린시티 골든빌 3층, 대표 : 김태우<br>
+        사업자등록 : <span class="font-semibold">113-86-25817</span>, 직업정보제공사업 : 부산 해운대 제 <span class="font-semibold">2025-6호</span><br>
+        통신판매업 : 제 <span class="font-semibold">2025-부산해운대-1847호</span>
+      </div>
+      <div class="mt-2 font-semibold text-gray-700">
+        Copyright © ㈜코드팜. All rights reserved.
+      </div>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

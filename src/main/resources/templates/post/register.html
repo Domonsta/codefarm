@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>채용공고 작성</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@700;400&family=Noto+Sans+KR:wght@700;400&display=swap" rel="stylesheet">
+    <style>
+        @font-face {
+            font-family: 'GongGothicMedium';
+            src: url('https://fastly.jsdelivr.net/gh/projectnoonnu/noonfonts_20-10@1.0/GongGothicMedium.woff') format('woff');
+            font-weight: normal;
+            font-style: normal;
+        }
+        body {
+            font-family: 'GongGothicMedium', 'Noto Sans KR', 'Inter', sans-serif;
+            background: #f7f7f7;
+        }
+        .logo-text {
+            font-family: 'GongGothicMedium', 'Noto Sans KR', 'Inter', sans-serif;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+        }
+        .nav-link {
+            transition: color 0.2s;
+        }
+        .nav-link.active, .nav-link:hover {
+            color: #16a34a;
+            font-weight: 700;
+        }
+        .job-card {
+            transition: box-shadow 0.2s, border-color 0.2s;
+            border-color: #34b98f;
+        }
+        .job-card:hover {
+            box-shadow: 0 4px 24px 0 rgba(22,163,74,0.08);
+            border-color: #1c6a39;
+        }
+
+        /* 자주 묻는 질문 (Accordion) 스타일 */
+        .accordion-item {
+            border-bottom: 1px solid #e5e7eb; /* gray-200 */
+        }
+        .accordion-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 0;
+            cursor: pointer;
+            font-weight: bold;
+            color: #374151; /* gray-700 */
+        }
+        .question-wrapper {
+            flex-grow: 1; /* 남은 공간을 모두 차지 */
+            text-align: left; /* 텍스트를 왼쪽 정렬 */
+        }
+        .accordion-content {
+            padding: 1rem 0;
+            color: #6b7280; /* gray-500 */
+            display: none; /* 기본적으로 숨김 */
+        }
+        .accordion-item.active .accordion-content {
+            display: block;
+        }
+        .accordion-icon {
+            transition: transform 0.2s ease-in-out;
+        }
+        .accordion-item.active .accordion-icon {
+            transform: rotate(180deg);
+        }
+        /* 로그인 상태 표시 스타일 */
+        .user-status {
+            font-size: 0.875rem; /* text-sm */
+            color: #4B5563; /* gray-700 */
+            display: flex;
+            /* 세로 정렬을 위쪽으로 변경 */
+            align-items: flex-end; /* 로고와 함께 위쪽으로 정렬 */
+            gap: 0.5rem; /* 항목 간 간격 */
+            /* 전체 블록을 위로 올리기 위한 마진 조정 (필요 시 조절) */
+            margin-top: -94px; /* 이 값을 조절해서 전체를 위로 올리거나 내릴 수 있어! */
+        }
+        .user-status a {
+            color: #16A34A; /* green-600 */
+            font-weight: 400; /* semi-bold */
+        }
+        .user-status a:hover {
+            text-decoration: underline;
+            color: #1c6a39; /* green-700 hover */
+        }
+        .user-status span {
+            color: #9CA3AF; /* gray-400 for separator */
+        }
+        /* '도몬님' 부분만 초록색으로 */
+        .user-status .username-green {
+            color: #16A34A; /* green-600 */
+            font-weight: 600; /* bold */
+        }
+    </style>
+</head>
+<body class="min-h-screen text-gray-800">
+
+<div th:replace="fragments/navbar :: navbarFragment"></div>
+
+<th:block th:replace="fragments/navbar :: navbarScripts"></th:block>
+
+<main class="max-w-6xl mx-auto px-4 py-4">
+    <div class="bg-white rounded-lg shadow-md p-6 mb-8">
+        <h2 class="text-3xl font-bold mb-6 text-blue-700 text-center">채용공고 작성</h2>
+        <form th:action="@{/post/register}" method="post" onsubmit="return validateForm()" enctype="multipart/form-data" class="space-y-4">
+            <input type="hidden" name="memberNo" th:value="${memberNo}"/>
+
+            <div class="flex items-center">
+                <label for="title" class="font-semibold w-24 flex-shrink-0">공고 제목</label>
+                <input type="text" id="title" name="title" class="flex-grow border border-gray-300 rounded-md py-2 px-3 focus:outline-none focus:ring-2 focus:ring-blue-500 h-10" required>
+            </div>
+
+            <div class="flex items-center">
+                <label for="companyName" class="font-semibold w-24 flex-shrink-0">회사명</label>
+                <input type="text" id="companyName" name="companyName" class="flex-grow border border-gray-300 rounded-md py-2 px-3 focus:outline-none focus:ring-2 focus:ring-blue-500 h-10" th:value="${companyInfo?.companyName}" readonly>
+            </div>
+
+            <div class="flex">
+                <label for="description" class="font-semibold w-24 flex-shrink-0 pt-2">공고 설명</label>
+                <textarea id="description" name="description" rows="6" class="flex-grow border border-gray-300 rounded-md py-2 px-3 resize-y focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="공고 상세 내용을 입력해주세요." required></textarea>
+            </div>
+
+            <div class="flex items-center">
+                <label for="salary" class="font-semibold w-24 flex-shrink-0">급여</label>
+                <input type="text" id="salary" name="salary" class="flex-grow border border-gray-300 rounded-md py-2 px-3 focus:outline-none focus:ring-2 focus:ring-blue-500 h-10" required>
+            </div>
+
+            <div class="flex items-center">
+                <label for="deadline" class="font-semibold w-24 flex-shrink-0">마감일</label>
+                <input type="date" id="deadline" name="deadline" class="flex-grow border border-gray-300 rounded-md py-2 px-3 focus:outline-none focus:ring-2 focus:ring-blue-500 h-10" required>
+            </div>
+
+            <div class="flex items-center">
+                <label for="location" class="font-semibold w-24 flex-shrink-0">근무지</label>
+                <input type="text" id="location" name="location" class="flex-grow border border-gray-300 rounded-md py-2 px-3 focus:outline-none focus:ring-2 focus:ring-blue-500 h-10" required>
+            </div>
+
+            <div class="flex items-center">
+                <label for="phone" class="font-semibold w-24 flex-shrink-0">전화번호</label>
+                <input type="text" id="phone" name="phone" class="flex-grow border border-gray-300 rounded-md py-2 px-3 focus:outline-none focus:ring-2 focus:ring-blue-500 h-10" th:value="${companyInfo?.Phone}" readonly>
+            </div>
+
+            <div class="flex items-start">
+                <span class="font-semibold w-24 flex-shrink-0 pt-2">회사 로고</span>
+                <div class="flex-grow">
+                    <input type="file" id="companyLogoFile" name="companyLogoFile" accept="image/*"
+                           class="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100">
+                    <p class="mt-2 text-sm text-gray-500">로고 이미지를 업로드하세요.</p>
+                    <div th:if="${companyInfo != null and companyInfo.imageUrl != null and !companyInfo.imageUrl.isEmpty()}" class="mt-4">
+                        <p class="font-medium text-gray-700 mb-2">현재 로고 (등록된 회사 정보 기준):</p>
+                        <img th:src="${companyInfo.imageUrl}" alt="Current Company Logo" class="w-32 h-32 object-contain border border-gray-300 rounded-md">
+                    </div>
+                    <div th:if="${companyInfo == null or companyInfo.imageUrl == null or companyInfo.imageUrl.isEmpty()}" class="mt-4 text-gray-600">
+                        <p>등록된 로고가 없습니다. 새로운 로고를 업로드해주세요.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex items-start"> <span class="font-semibold w-24 flex-shrink-0 pt-2">직무 카테고리</span>
+                <div class="flex-grow flex flex-wrap gap-x-6 gap-y-2"> <div th:each="category : ${jobCategories}" class="inline-flex items-center">
+                    <input type="checkbox" name="jobCategoryIds"
+                           th:id="'cat_' + ${category.jobCategoryId}"
+                           th:value="${category.jobCategoryId}"
+                           class="form-checkbox h-5 w-5 text-green-600 rounded">
+                    <label class="ml-2 text-gray-700" th:for="'cat_' + ${category.jobCategoryId}" th:text="${category.name}">카테고리</label>
+                </div>
+                </div>
+            </div>
+
+            <div class="flex justify-center space-x-4 mt-8">
+                <button type="submit" class="bg-blue-500 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded focus:outline-none focus:shadow-outline">
+                    등록
+                </button>
+                <button type="reset" class="bg-gray-500 hover:bg-gray-700 text-white font-semibold py-2 px-4 rounded focus:outline-none focus:shadow-outline">
+                    초기화
+                </button>
+                <a th:href="@{/post/list}" class="bg-gray-500 hover:bg-gray-700 text-white font-semibold py-2 px-4 rounded focus:outline-none focus:shadow-outline">
+                    취소
+                </a>
+            </div>
+        </form>
+    </div>
+</main>
+
+<footer class="w-full bg-gray-50 border-t border-gray-200 pt-12 pb-8">
+    <div class="max-w-5xl mx-auto px-4 ml-41 flex flex-col md:flex-row gap-8 md:gap-12 items-start">
+        <div class="flex-shrink-0 w-full md:w-80 flex items-center justify-center md:justify-start">
+            <div class="w-80 h-48 rounded-xl flex items-center justify-center">
+                <img src="/images/CodeFarmLOGO.png" alt="CodeFarm Logo" class="object-contain" /> </div>
+        </div>
+        <div class="flex-1 text-gray-800 text-base">
+            <div class="mb-2">
+                <span class="font-bold text-lg">CodeFarm</span>
+                <span class="ml-2">고객센터 <span class="font-semibold">02-7777-5000</span> <span class="text-gray-500 text-sm">(평일 09:00~19:00, 주말·공휴일 휴무)</span></span>
+            </div>
+            <div class="mb-2">
+                <span class="font-semibold">이메일 :</span>
+                <a href="mailto:help@codefarm.co.kr" class="text-blue-600 underline hover:text-blue-800">help@codefarm.co.kr</a>,
+                <span class="font-semibold">Fax :</span> 02-5545-0039(대표), <br><span class="font-semibold">02-6937-0035</span>(세금계산서)
+            </div>
+            <div class="mt-4 mb-2 leading-relaxed">
+                (주)코드팜, 우 : 97800, 부산광역시 해운대구 마린시티 골든빌 3층, 대표 : 김태우<br>
+                사업자등록 : <span class="font-semibold">113-86-25817</span>, 직업정보제공사업 : 부산 해운대 제 <span class="font-semibold">2025-6호</span>,<br>
+                통신판매업 : 제 <span class="font-semibold">2025-부산해운대-1847호</span>
+            </div>
+            <div class="mt-2 font-semibold text-gray-700">
+                Copyright © ㈜코드팜. All rights reserved.
+            </div>
+        </div>
+    </div>
+</footer>
+
+<script>
+    function validateForm() {
+        const title = document.querySelector('input[name="title"]').value.trim();
+        const desc = document.querySelector('textarea[name="description"]').value.trim();
+        const salary = document.querySelector('input[name="salary"]').value.trim();
+        const deadline = document.querySelector('input[name="deadline"]').value;
+        const location = document.querySelector('input[name="location"]').value.trim();
+        const checkedCategories = document.querySelectorAll('input[name="jobCategoryIds"]:checked');
+
+        if (!title || !desc || !salary || !deadline || !location) {
+            alert("필수 항목을 모두 입력해주세요.");
+            return false;
+        }
+
+        if (checkedCategories.length === 0) {
+            alert("최소 하나 이상의 직무 카테고리를 선택해주세요.");
+            return false;
+        }
+
+        return true; // 모든 조건 만족 시 제출 허용
+    }
+</script>
+</body>
+</html>

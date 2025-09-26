@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>기업소개 전체보기</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@700;400&family=Noto+Sans+KR:wght@700;400&display=swap" rel="stylesheet">
+  <style>
+    @font-face {
+      font-family: 'GongGothicMedium';
+      src: url('https://fastly.jsdelivr.net/gh/projectnoonnu/noonfonts_20-10@1.0/GongGothicMedium.woff') format('woff');
+      font-weight: normal;
+      font-style: normal;
+    }
+
+    body {
+      font-family: 'GongGothicMedium', 'Noto Sans KR', 'Inter', sans-serif;
+      background: #f7f7f7;
+    }
+
+    .job-card {
+      transition: box-shadow 0.2s, border-color 0.2s;
+      border-color: #34b98f;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 250px;
+      max-height: 250px;
+      overflow: hidden;
+    }
+
+    .job-card:hover {
+      box-shadow: 0 4px 24px 0 rgba(22, 163, 74, 0.08);
+      border-color: #1c6a39;
+    }
+
+    .job-card .truncate-line {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .slider-wrapper {
+      position: relative;
+      width: 100%;
+      overflow: hidden; /* 이 속성은 이미 있지만, 다시 확인합니다. */
+    }
+
+    .slider-container {
+      display: flex;
+      transition: transform 0.5s ease-in-out;
+      width: 100%; /* 각 슬라이드 페이지가 이 컨테이너 내에서 정렬됩니다. */
+      overflow: hidden; /* 슬라이드 컨테이너 자체도 숨김 처리 */
+    }
+
+    .card-list {
+      display: flex;
+      transition: transform 0.5s ease-in-out;
+      width: 100%; /* 슬라이드 페이지를 감싸는 리스트도 폭을 100%로 설정하여 부모 요소의 폭을 따르도록 합니다. */
+    }
+
+    .slide-page {
+      flex: 0 0 100%;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: repeat(2, minmax(0, 1fr));
+      gap: 24px;
+      padding: 28px;
+      box-sizing: border-box;
+    }
+
+    .nav-button {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      background-color: transparent;
+      border: none;
+      cursor: pointer;
+      z-index: 20;
+      padding: 0;
+      outline: none;
+      transition: transform 0.2s ease-in-out;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .nav-button svg {
+      color: #2cbc61;
+      transition: color 0.2s ease-in-out;
+      width: 60px;
+      height: 60px;
+    }
+
+    .nav-button:hover svg {
+      color: #179870;
+      transform: scale(1.1);
+    }
+
+    .prev-button {
+      left: 0;
+    }
+
+    .next-button {
+      right: 0;
+    }
+
+    .logo-text {
+      font-family: 'GongGothicMedium', 'Noto Sans KR', 'Inter', sans-serif;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .nav-link.active,
+    .nav-link:hover {
+      color: #16a34a !important;
+      font-weight: 700 !important;
+    }
+  </style>
+</head>
+<body class="min-h-screen text-gray-800">
+<div th:replace="fragments/navbar :: navbarFragment"></div>
+<th:block th:replace="fragments/navbar :: navbarScripts"></th:block>
+<main class="w-full max-w-6xl mx-auto px-4 py-10">
+  <h2 class="text-3xl font-bold text-blue-600 mb-6">기업 소개 목록</h2>
+  <form method="get" th:action="@{/company/list}" class="flex flex-wrap items-end gap-4 mb-6">
+    <div class="flex-grow-0 min-w-[120px]">
+      <label for="type" class="block text-gray-700 text-sm font-bold mb-1">검색 유형</label>
+      <select name="type" class="block w-full border border-gray-300 rounded-md py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline focus:border-green-500 focus:ring-1 focus:ring-green-500" id="type">
+        <option value="">-- 선택 --</option>
+        <option value="n" th:selected="${pageRequestDTO.type == 'n'}">회사명</option>
+        <option value="t" th:selected="${pageRequestDTO.type == 't'}">기술스택</option>
+        <option value="d" th:selected="${pageRequestDTO.type == 'd'}">설명</option>
+        <option value="nt" th:selected="${pageRequestDTO.type == 'nt'}">회사명+기술</option>
+      </select>
+    </div>
+
+    <div class="flex-grow">
+      <label for="keyword" class="block text-gray-700 text-sm font-bold mb-1">검색어</label>
+      <input type="text" name="keyword" class="block w-full border border-gray-300 rounded-md py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline focus:border-green-500 focus:ring-1 focus:ring-green-500" id="keyword" th:value="${pageRequestDTO.keyword}">
+    </div>
+    <div class="flex-shrink-0">
+      <button type="submit" class="bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline">
+        검색
+      </button>
+    </div>
+  </form>
+  <div class="slider-wrapper px-8">
+    <button class="nav-button prev-button">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="3" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5 8.25 12l7.5-7.5" />
+      </svg>
+    </button>
+    <div class="slider-container">
+      <div class="card-list" id="cardList"></div>
+    </div>
+    <button class="nav-button next-button">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="3" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5 15.75 12l-7.5 7.5" />
+      </svg>
+    </button>
+  </div>
+</main>
+<footer class="w-full bg-gray-50 border-t border-gray-200 pt-12 pb-8">
+  <div class="max-w-5xl mx-auto px-4 ml-41 flex flex-col md:flex-row gap-8 md:gap-12 items-start">
+    <div class="flex-shrink-0 w-full md:w-80 flex items-center justify-center md:justify-start">
+      <img src="/images/CodeFarmLOGO.png" alt="CodeFarm Logo" class="w-80 h-48 object-contain"/>
+    </div>
+    <div class="flex-1 text-gray-800 text-base">
+      <div class="mb-2">
+        <span class="font-bold text-lg">CodeFarm</span>
+        <span class="ml-2">고객센터 <span class="font-semibold">02-7777-5000</span> <span
+                class="text-gray-500 text-sm">(평일 09:00~19:00, 주말·공휴일 휴무)</span></span>
+      </div>
+      <div class="mb-2">
+        <span class="font-semibold">이메일 :</span>
+        <a href="mailto:help@codefarm.co.kr" class="text-blue-600 underline hover:text-blue-800">help@codefarm.co.kr</a>,
+        <span class="font-semibold">Fax :</span> 02-5545-0039(대표), <br><span
+              class="font-semibold">02-6937-0035</span>(세금계산서)
+      </div>
+      <div class="mt-4 mb-2 leading-relaxed">
+        (주)코드팜, 우 : 97800, 부산광역시 해운대구 마린시티 골든빌 3층, 대표 : 김태우<br>
+        사업자등록 : <span class="font-semibold">113-86-25817</span>, 직업정보제공사업 : 부산 해운대 제 <span
+              class="font-semibold">2025-6호</span>,<br>
+        통신판매업 : 제 <span class="font-semibold">2025-부산해운대-1847호</span>
+      </div>
+      <div class="mt-2 font-semibold text-gray-700">
+        Copyright © ㈜코드팜. All rights reserved.
+      </div>
+    </div>
+  </div>
+</footer>
+<script th:inline="javascript">
+  /*<![CDATA[*/
+  const companyList = /*[[${responseDTO.dtoList}]]*/ [];
+  const cardsPerPage = 4;
+  const currentPage = /*[[${pageRequestDTO.page}]]*/ 1;
+  const currentSize = /*[[${pageRequestDTO.size}]]*/ 10;
+  const currentType = /*[[${pageRequestDTO.type}]]*/ '';
+  const currentKeyword = /*[[${pageRequestDTO.keyword}]]*/ '';
+
+  document.addEventListener('DOMContentLoaded', () => {
+    const cardListContainer = document.getElementById('cardList');
+    const prevButton = document.querySelector('.prev-button');
+    const nextButton = document.querySelector('.next-button');
+    let currentSlideIndex = 0;
+
+    function renderSliderPages() {
+      cardListContainer.innerHTML = '';
+      if (!companyList || companyList.length === 0) {
+        const noDataMessage = document.createElement('div');
+        noDataMessage.className = 'text-center text-gray-500 py-10 w-full';
+        noDataMessage.textContent = '등록된 회사 정보가 없습니다. 😅';
+        cardListContainer.appendChild(noDataMessage);
+        return;
+      }
+
+      for (let i = 0; i < companyList.length; i += cardsPerPage) {
+        const slidePage = document.createElement('div');
+        slidePage.className = 'slide-page';
+        const chunk = companyList.slice(i, i + cardsPerPage);
+        chunk.forEach(company => {
+          const jobCard = document.createElement('div');
+          jobCard.className = 'job-card border-2 rounded-lg bg-white p-5';
+          const readLink = `/company/read?memberNo=${company.memberNo}&page=${currentPage}&size=${currentSize}` +
+                  (currentType ? `&type=${currentType}` : '') +
+                  (currentKeyword ? `&keyword=${currentKeyword}` : '');
+
+          jobCard.innerHTML = `
+          <div class="flex items-center gap-3 mb-2">
+            <img src="${company.imageUrl || 'https://placehold.co/64x64?text=Logo'}" alt="로고" class="w-16 h-16 rounded bg-gray-100 object-contain border border-gray-200 p-1">
+            <div>
+              <div class="text-lg font-bold text-gray-900">${company.companyName || '회사명 없음'}</div>
+            </div>
+          </div>
+          <div class="text-gray-700 mb-1 truncate-line"><strong>기술 스택:</strong> ${company.techStack || '정보 없음'}</div>
+          <div class="flex items-center gap-2 text-gray-500 text-sm mb-2 truncate-line">
+            <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" />
+              <circle cx="12" cy="9" r="2.5" />
+            </svg>
+            <span>${company.address || '주소 없음'}</span>
+          </div>
+          <div class="flex justify-between text-sm text-gray-500">
+            <a href="${readLink}" class="text-green-600 hover:underline">상세보기 →</a>
+            <span>${company.foundedDate || '설립일 없음'}</span>
+          </div>`;
+
+          slidePage.appendChild(jobCard);
+        });
+        cardListContainer.appendChild(slidePage);
+      }
+      updateSlider();
+    }
+
+    function updateSlider() {
+      const slidePages = document.querySelectorAll('.slide-page');
+      const totalSlidePages = slidePages.length;
+      const maxSlideIndex = totalSlidePages > 0 ? totalSlidePages - 1 : 0;
+
+      currentSlideIndex = Math.max(0, Math.min(currentSlideIndex, maxSlideIndex));
+
+      const cardList = document.querySelector('.card-list');
+      cardList.style.width = `${100 * totalSlidePages}%`;
+      cardList.style.transform = `translateX(-${100 * currentSlideIndex}%)`;
+
+      slidePages.forEach(page => {
+        page.style.width = `${100 / totalSlidePages}%`;
+      });
+
+      prevButton.style.opacity = currentSlideIndex === 0 ? '0.3' : '1';
+      prevButton.style.pointerEvents = currentSlideIndex === 0 ? 'none' : 'auto';
+      nextButton.style.opacity = currentSlideIndex === maxSlideIndex ? '0.3' : '1';
+      nextButton.style.pointerEvents = currentSlideIndex === maxSlideIndex ? 'none' : 'auto';
+    }
+
+    prevButton.addEventListener('click', () => {
+      currentSlideIndex--;
+      updateSlider();
+    });
+
+    nextButton.addEventListener('click', () => {
+      currentSlideIndex++;
+      updateSlider();
+    });
+
+    window.addEventListener('resize', updateSlider);
+    renderSliderPages();
+  });
+  /*]]>*/
+</script>
+</body>
+</html>

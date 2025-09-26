@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>1:1 게시판 상세보기</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@700;400&family=Noto+Sans+KR:wght@700;400&display=swap"
+          rel="stylesheet">
+    <style>
+        @font-face {
+            font-family: 'GongGothicMedium';
+            src: url('https://fastly.jsdelivr.net/gh/projectnoonnu/noonfonts_20-10@1.0/GongGothicMedium.woff') format('woff');
+            font-weight: normal;
+            font-style: normal;
+        }
+
+        body {
+            font-family: 'GongGothicMedium', 'Noto Sans KR', 'Inter', sans-serif;
+            background: #f7f7f7;
+            color: #374151; /* Default text color to gray-700 */
+        }
+
+        .logo-text {
+            font-family: 'GongGothicMedium', 'Noto Sans KR', 'Inter', sans-serif;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+        }
+
+        .nav-link {
+            transition: color 0.2s;
+        }
+
+        .nav-link.active, .nav-link:hover {
+            color: #16a34a; /* Tailwind's green-600 */
+            font-weight: 700;
+        }
+
+        /* Additional styles for inquiry details and comments to match the design */
+        .inquiry-detail-row {
+            display: flex;
+            align-items: flex-start; /* Align labels and content at the top */
+            margin-bottom: 0.5rem; /* Equivalent to mb-2 */
+        }
+
+        .inquiry-detail-row .label {
+            font-weight: 600; /* font-semibold */
+            width: 96px; /* w-24 */
+            flex-shrink: 0;
+            color: #374151; /* gray-700 */
+        }
+
+        .inquiry-detail-row .content {
+            flex-grow: 1;
+            color: #4b5563; /* gray-600 */
+        }
+
+        .inquiry-detail-row.meta .label,
+        .inquiry-detail-row.meta .content {
+            color: #6b7280; /* gray-500 */
+            font-size: 0.875rem; /* text-sm */
+        }
+
+        .inquiry-detail-row .content-area {
+            min-height: 100px; /* Adjust as needed */
+            line-height: 1.6;
+        }
+
+        /* Comments section custom adjustments */
+        .comment-item-custom {
+            border: 1px solid #e5e7eb; /* gray-200 */
+            padding: 1rem; /* p-4 */
+            margin-bottom: 1rem; /* mb-4 */
+            border-radius: 0.5rem; /* rounded-lg */
+            background-color: #ffffff; /* bg-white */
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06); /* shadow-sm */
+        }
+
+        .comment-item-custom strong {
+            color: #1f2937; /* gray-800 */
+        }
+
+        .comment-item-custom p {
+            margin-top: 0.25rem; /* mt-1 */
+            margin-bottom: 0.5rem; /* mb-2 */
+            line-height: 1.5;
+        }
+
+        .comment-item-custom small {
+            color: #6b7280; /* gray-500 */
+            font-size: 0.75rem; /* text-xs */
+        }
+
+        .comment-item-custom .comment-actions-custom button {
+            padding: 0.5rem 1rem; /* py-2 px-4 */
+            border: none;
+            border-radius: 0.375rem; /* rounded-md */
+            cursor: pointer;
+            font-weight: 700; /* font-bold */
+            transition: background-color 0.2s;
+        }
+
+        .comment-item-custom .comment-actions-custom .btn-modify-comment {
+            background-color: #3b82f6; /* blue-500 */
+            color: white;
+        }
+
+        .comment-item-custom .comment-actions-custom .btn-modify-comment:hover {
+            background-color: #2563eb; /* blue-600 */
+        }
+
+        .comment-item-custom .comment-actions-custom .btn-delete-comment {
+            background-color: #ef4444; /* red-500 */
+            color: white;
+        }
+
+        .comment-item-custom .comment-actions-custom .btn-delete-comment:hover {
+            background-color: #dc2626; /* red-600 */
+        }
+    </style>
+</head>
+<body class="min-h-screen text-gray-800">
+<!-- Navigation -->
+<!-- navbar fragment 불러오기 -->
+<div th:replace="fragments/navbar :: navbarFragment"></div>
+
+<!-- script fragment 불러오기 -->
+<th:block th:replace="fragments/navbar :: navbarScripts"></th:block>
+
+<main class="max-w-5xl mx-auto px-4 py-10">
+    <div class="container mx-auto py-0">
+
+        <h1 class="text-3xl font-bold mb-6 text-left text-gray-800">
+            제목: <span class="font-normal" th:text="${inquiryDTO.title}"></span>
+        </h1>
+
+        <div class="bg-white rounded-lg shadow-md p-6 mb-8">
+            <div class="flex flex-col gap-y-2 text-gray-700 text-base">
+                <div class="inquiry-detail-row">
+                    <span class="label">No</span>
+                    <span class="content" th:text="${inquiryDTO.inquiryId}"></span>
+                    <input type="hidden" id="inquiryId" th:value="${inquiryDTO.inquiryId}">
+                </div>
+                <div class="inquiry-detail-row">
+                    <span class="label">문의 분류</span>
+                    <span class="content">기능 문의</span></div>
+                <div class="inquiry-detail-row">
+                    <span class="label pt-0.5">내용</span>
+                    <span class="content content-area bg-green-100 rounded-lg p-2"
+                          th:text="${inquiryDTO.content}"></span>
+                </div>
+
+                <div class="inquiry-detail-row meta">
+                    <span class="label">작성자번호</span>
+                    <span class="content" th:text="${inquiryDTO.memberNo}"></span>
+                </div>
+                <div class="inquiry-detail-row meta">
+                    <span class="label">등록일</span>
+                    <span class="content"
+                          th:text="${#temporals.format(inquiryDTO.createdAt, 'yyyy-MM-dd HH:mm')}"></span>
+                </div>
+                <div class="inquiry-detail-row meta">
+                    <span class="label">수정일</span>
+                    <span class="content"
+                          th:text="${#temporals.format(inquiryDTO.updatedAt, 'yyyy-MM-dd HH:mm')}"></span>
+                </div>
+            </div>
+
+            <div class="flex justify-center space-x-4 mt-8">
+                <a th:href="@{/inquiry/list(page=${pageRequestDTO.page}, size=${pageRequestDTO.size}, searchType=${pageRequestDTO.searchType}, searchKeyword=${pageRequestDTO.searchKeyword})}"
+                   class="bg-gray-500 hover:bg-gray-700 text-white font-bold py-2 px-6 rounded focus:outline-none focus:shadow-outline">
+                    목록으로
+                </a>
+                <a th:href="@{/inquiry/modify(inquiryId=${inquiryDTO.inquiryId}, page=${pageRequestDTO.page}, size=${pageRequestDTO.size}, searchType=${pageRequestDTO.searchType}, searchKeyword=${pageRequestDTO.searchKeyword})}"
+                   class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-6 rounded focus:outline-none focus:shadow-outline">
+                    수정
+                </a>
+                <form th:action="@{/inquiry/remove(inquiryId=${inquiryDTO.inquiryId})}" method="post" class="inline">
+                    <button type="submit"
+                            class="bg-red-500 hover:bg-red-700 text-white font-bold py-2 px-6 rounded focus:outline-none focus:shadow-outline"
+                            onclick="return confirm('정말로 이 문의글을 삭제하시겠습니까?');">
+                        삭제
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <h2 class="text-2xl font-bold mb-4 text-gray-800">관리자 답변</h2>
+        <div id="commentList">
+            <div th:if="${#lists.isEmpty(comments)}"
+                 class="bg-white rounded-lg shadow-md p-6 mb-8 text-gray-600 text-center">
+                <p>아직 등록된 답변이 없습니다.</p>
+            </div>
+            <div th:each="comment : ${comments}" class="comment-item-custom" th:data-commentid="${comment.commentId}">
+                <p class="text-gray-700 text-lg"><span class="comment-content"
+                                                       th:text="${comment.content}"></span></p>
+                <p class="text-gray-400 text-sm mb-4">
+                    작성 관리자: <span th:text="${comment.adminNo}"></span> | 작성일: <span
+                        th:text="${#temporals.format(comment.createdAt, 'yyyy-MM-dd HH:mm')}"></span>
+                </p>
+                <div class="flex justify-end space-x-4 comment-actions-custom">
+                    <button type="button" class="btn-modify-comment" th:data-commentid="${comment.commentId}">수정
+                    </button>
+                    <button type="button" class="btn-delete-comment" th:data-commentid="${comment.commentId}">삭제
+                    </button>
+                </div>
+            </div>
+        </div>
+
+
+        <div th:if="${memberDTO != null and memberDTO.membershipType != null and memberDTO.membershipType.typeId == 1}">
+            <h2 class="text-2xl font-bold mb-4 text-gray-800 mt-8">새 답변 작성</h2>
+            <div class="bg-white rounded-lg shadow-md p-6">
+        <textarea
+                id="commentContent"
+                class="w-full h-2/3 p-4 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 mb-4 text-lg text-gray-700"
+                rows="4"
+                placeholder="답변 내용을 입력하세요"
+        ></textarea>
+                <input type="hidden" id="loggedInAdminNo" value="1">
+                <div class="flex justify-end">
+                    <button id="addCommentBtn"
+                            class="bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-8 rounded-lg focus:outline-none focus:shadow-outline text-lg"
+                    >
+                        답변 등록
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer class="w-full bg-gray-50 border-t border-gray-200 pt-12 pb-8">
+    <div class="max-w-5xl mx-auto px-4 ml-41 flex flex-col md:flex-row gap-8 md:gap-12 items-start">
+        <div class="flex-shrink-0 w-full md:w-80 flex items-center justify-center md:justify-start">
+            <div class="w-80 h-48 rounded-xl flex items-center justify-center">
+                <img src="/images/CodeFarmLOGO.png" alt="CodeFarm Logo" class="object-contain"/>
+            </div>
+        </div>
+        <div class="flex-1 text-gray-800 text-base">
+            <div class="mb-2">
+                <span class="font-bold text-lg">CodeFarm</span>
+                <span class="ml-2">고객센터 <span class="font-semibold">02-7777-5000</span> <span
+                        class="text-gray-500 text-sm">(평일 09:00~19:00, 주말·공휴일 휴무)</span></span>
+            </div>
+            <div class="mb-2">
+                <span class="font-semibold">이메일 :</span>
+                <a href="mailto:help@codefarm.co.kr" class="text-blue-600 underline hover:text-blue-800">help@codefarm.co.kr</a>,
+                <span class="font-semibold">Fax :</span> 02-5545-0039(대표), <br><span
+                    class="font-semibold">02-6937-0035</span>(세금계산서)
+            </div>
+            <div class="mt-4 mb-2 leading-relaxed">
+                (주)코드팜, 우 : 97800, 부산광역시 해운대구 마린시티 골든빌 3층, 대표 : 김태우<br>
+                사업자등록 : <span class="font-semibold">113-86-25817</span>, 직업정보제공사업 : 부산 해운대 제 <span
+                    class="font-semibold">2025-6호</span>,<br>
+                통신판매업 : 제 <span class="font-semibold">2025-부산해운대-1847호</span>
+            </div>
+            <div class="mt-2 font-semibold text-gray-700">
+                Copyright © ㈜코드팜. All rights reserved.
+            </div>
+        </div>
+    </div>
+</footer>
+
+<script th:inline="javascript">
+    /* <![CDATA[ */
+
+    const inquiryId = /*[[${inquiryDTO.inquiryId}]]*/ null;
+    // The loggedInAdminNo should be securely retrieved from your backend session or authentication context,
+    // not hardcoded or from a hidden input that's easily manipulated on the client side.
+    // For demonstration, I'm keeping your original retrieval method.
+    const loggedInAdminNo = parseInt($('#loggedInAdminNo').val());
+
+    // Comment Add Button Click Event
+    $('#addCommentBtn').on('click', function () {
+        const commentContent = $('#commentContent').val().trim();
+
+        if (!commentContent) {
+            alert('답변 내용을 입력해주세요.');
+            return;
+        }
+
+        const commentData = {
+            inquiryId: inquiryId,
+            content: commentContent,
+            adminNo: loggedInAdminNo // Current logged-in admin number
+        };
+
+        $.ajax({
+            url: '/api/inquiry/comments', // InquiryCommentController's @PostMapping("/api/comments") mapping path
+            type: 'POST',
+            contentType: 'application/json',
+            data: JSON.stringify(commentData),
+            success: function (response) {
+                alert('답변이 성공적으로 등록되었습니다! 🎉');
+                $('#commentContent').val(''); // Clear the input field
+                location.reload(); // Reload the page to update the comment list (simple approach)
+            },
+            error: function (xhr, status, error) {
+                console.error('답변 등록 실패:', xhr.responseText);
+                let errorMessage = '답변 등록에 실패했습니다. 다시 시도해주세요.';
+                try {
+                    const errorJson = JSON.parse(xhr.responseText);
+                    if (errorJson.message) {
+                        errorMessage = errorJson.message;
+                    }
+                } catch (e) {
+                    // If JSON parsing fails, use the default message
+                }
+                alert(errorMessage);
+            }
+        });
+    });
+
+    // Comment Modify Button Click Event (delegated event)
+    $(document).on('click', '.btn-modify-comment', function () {
+        const commentItem = $(this).closest('.comment-item-custom');
+        const commentId = commentItem.data('commentid');
+        const currentContent = commentItem.find('.comment-content').text();
+
+        const newContent = prompt('답변 내용을 수정하세요:', currentContent);
+
+        if (newContent !== null && newContent.trim() !== '') {
+            const commentData = {
+                inquiryId: inquiryId, // Important: include inquiryId for context in backend
+                content: newContent.trim(),
+                adminNo: loggedInAdminNo
+            };
+
+            $.ajax({
+                url: `/api/inquiry/comments/${commentId}`,
+                type: 'PUT',
+                contentType: 'application/json',
+                data: JSON.stringify(commentData),
+                success: function (response) {
+                    alert('답변이 성공적으로 수정되었습니다! ✨');
+                    location.reload();
+                },
+                error: function (xhr, status, error) {
+                    console.error('답변 수정 실패:', xhr.responseText);
+                    let errorMessage = '답변 수정에 실패했습니다. 다시 시도해주세요.';
+                    try {
+                        const errorJson = JSON.parse(xhr.responseText);
+                        if (errorJson.message) {
+                            errorMessage = errorJson.message;
+                        }
+                    } catch (e) {
+                        // If JSON parsing fails, use the default message
+                    }
+                    alert(errorMessage);
+                }
+            });
+        }
+    });
+
+    // Comment Delete Button Click Event (delegated event)
+    $(document).on('click', '.btn-delete-comment', function () {
+        const commentItem = $(this).closest('.comment-item-custom');
+        const commentId = commentItem.data('commentid');
+
+        if (confirm('정말로 이 답변을 삭제하시겠습니까?')) {
+            $.ajax({
+                url: `/api/inquiry/comments/${commentId}`, // InquiryCommentController's @DeleteMapping("/api/comments/{commentId}")
+                type: 'DELETE',
+                // Sending adminNo as a query parameter for DELETE request for verification
+                data: {adminNo: loggedInAdminNo},
+                success: function (response) {
+                    alert('답변이 성공적으로 삭제되었습니다! 🗑️');
+                    location.reload(); // Reload the page
+                },
+                error: function (xhr, status, error) {
+                    console.error('답변 삭제 실패:', xhr.responseText);
+                    let errorMessage = '답변 삭제에 실패했습니다. 다시 시도해주세요.';
+                    try {
+                        const errorJson = JSON.parse(xhr.responseText);
+                        if (errorJson.message) {
+                            errorMessage = errorJson.message;
+                        }
+                    } catch (e) {
+                        // If JSON parsing fails, use the default message
+                    }
+                    alert(errorMessage);
+                }
+            });
+        }
+    });
+
+    /* ]]> */
+</script>
+</body>
+</html>

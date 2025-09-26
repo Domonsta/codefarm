@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>기업소개 상세보기</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@700;400&family=Noto+Sans+KR:wght@700;400&display=swap" rel="stylesheet">
+    <style>
+        @font-face {
+            font-family: 'GongGothicMedium';
+            src: url('https://fastly.jsdelivr.net/gh/projectnoonnu/noonfonts_20-10@1.0/GongGothicMedium.woff') format('woff');
+            font-weight: normal;
+            font-style: normal;
+        }
+        body {
+            font-family: 'GongGothicMedium', 'Noto Sans KR', 'Inter', sans-serif;
+            background: #f7f7f7;
+            color: #374151; /* Default text color to gray-700 */
+        }
+        .logo-text {
+            font-family: 'GongGothicMedium', 'Noto Sans KR', 'Inter', sans-serif;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+        }
+        .nav-link {
+            transition: color 0.2s;
+        }
+        .nav-link.active, .nav-link:hover {
+            color: #16a34a; /* Tailwind's green-600 */
+            font-weight: 700;
+        }
+        /* Job-card and accordion styles from your template, kept for consistency. */
+        .job-card {
+            transition: box-shadow 0.2s, border-color 0.2s;
+            border-color: #34b98f;
+        }
+        .job-card:hover {
+            box-shadow: 0 4px 24px 0 rgba(22,163,74,0.08);
+            border-color: #1c6a39;
+        }
+    </style>
+</head>
+<body class="min-h-screen text-gray-800">
+<!-- Navigation -->
+<!-- navbar fragment 불러오기 -->
+<div th:replace="fragments/navbar :: navbarFragment"></div>
+
+<!-- script fragment 불러오기 -->
+<th:block th:replace="fragments/navbar :: navbarScripts"></th:block>
+
+<main class="max-w-6xl mx-auto px-4 py-10">
+    <section class="bg-white p-6 rounded-lg shadow-lg">
+        <h2 class="text-3xl font-bold mb-6 text-blue-700">기업 상세 정보</h2>
+
+        <table class="min-w-full bg-white border border-gray-300 rounded-lg shadow-md mb-8">
+            <tbody>
+            <tr>
+                <th class="w-1/4 px-6 py-4 bg-gray-50 text-gray-700 font-semibold border-b border-gray-200 text-left">회사 이름</th>
+                <td class="w-3/4 px-6 py-4 text-gray-900 border-b border-gray-200" th:text="${dto.companyName}">회사명</td>
+            </tr>
+            <tr>
+                <th class="w-1/4 px-6 py-4 bg-gray-50 text-gray-700 font-semibold border-b border-gray-200 text-left">설립일</th>
+                <td class="w-3/4 px-6 py-4 text-gray-900 border-b border-gray-200" th:text="${dto.foundedDate}">2025-01-01</td>
+            </tr>
+            <tr>
+                <th class="w-1/4 px-6 py-4 bg-gray-50 text-gray-700 font-semibold border-b border-gray-200 text-left">직원 수</th>
+                <td class="w-3/4 px-6 py-4 text-gray-900 border-b border-gray-200" th:text="${dto.employeeCount}">100</td>
+            </tr>
+            <tr>
+                <th class="w-1/4 px-6 py-4 bg-gray-50 text-gray-700 font-semibold border-b border-gray-200 text-left">매출</th>
+                <td class="w-3/4 px-6 py-4 text-gray-900 border-b border-gray-200" th:text="${dto.revenue}">10000000</td>
+            </tr>
+            <tr>
+                <th class="w-1/4 px-6 py-4 bg-gray-50 text-gray-700 font-semibold border-b border-gray-200 text-left">기술 스택</th>
+                <td class="w-3/4 px-6 py-4 text-gray-900 border-b border-gray-200" th:text="${dto.techStack}">Java, Spring</td>
+            </tr>
+            <tr>
+                <th class="w-1/4 px-6 py-4 bg-gray-50 text-gray-700 font-semibold border-b border-gray-200 text-left">홈페이지</th>
+                <td class="w-3/4 px-6 py-4 text-blue-600 hover:underline border-b border-gray-200">
+                    <a th:href="@{${dto.homepageUrl}}" th:text="${dto.homepageUrl}" target="_blank">홈페이지</a>
+                </td>
+            </tr>
+            <tr>
+                <th class="w-1/4 px-6 py-4 bg-gray-50 text-gray-700 font-semibold border-b border-gray-200 text-left">전화번호</th>
+                <td class="w-3/4 px-6 py-4 text-gray-900 border-b border-gray-200" th:text="${dto.phone}">010-1234-5678</td>
+            </tr>
+            <tr>
+                <th class="w-1/4 px-6 py-4 bg-gray-50 text-gray-700 font-semibold border-b border-gray-200 text-left">주소</th>
+                <td class="w-3/4 px-6 py-4 text-gray-900 border-b border-gray-200" th:text="${dto.address}">서울특별시</td>
+            </tr>
+            <tr>
+                <th class="w-1/4 px-6 py-4 bg-gray-50 text-gray-700 font-semibold border-b border-gray-200 text-left">설명</th>
+                <td class="w-3/4 px-6 py-4 text-gray-900 border-b border-gray-200" th:text="${dto.description}">설명입니다.</td>
+            </tr>
+            <tr>
+                <th class="w-1/4 px-6 py-4 bg-gray-50 text-gray-700 font-semibold text-left">직무 카테고리</th>
+                <td class="w-3/4 px-6 py-4 text-gray-900">
+                    <ul class="list-disc list-inside pl-4">
+                        <li th:each="categoryName : ${dto.jobCategoryNames}" th:text="${categoryName}">직무 카테고리</li>
+                    </ul>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+
+        <div class="flex justify-end space-x-4 mt-8">
+            <a href="/company/list" class="bg-gray-500 hover:bg-gray-700 text-white font-bold py-2 px-6 rounded focus:outline-none focus:shadow-outline">
+                목록으로
+            </a>
+        </div>
+    </section>
+</main>
+
+<footer class="w-full bg-gray-50 border-t border-gray-200 pt-12 pb-8">
+    <div class="max-w-5xl mx-auto px-4 ml-41 flex flex-col md:flex-row gap-8 md:gap-12 items-start">
+        <div class="flex-shrink-0 w-full md:w-80 flex items-center justify-center md:justify-start">
+            <div class="w-80 h-48 rounded-xl flex items-center justify-center">
+                <img src="/images/CodeFarmLOGO.png" alt="CodeFarm Logo" class="object-contain" />
+            </div>
+        </div>
+        <div class="flex-1 text-gray-800 text-base">
+            <div class="mb-2">
+                <span class="font-bold text-lg">CodeFarm</span>
+                <span class="ml-2">고객센터 <span class="font-semibold">02-7777-5000</span> <span class="text-gray-500 text-sm">(평일 09:00~19:00, 주말·공휴일 휴무)</span></span>
+            </div>
+            <div class="mb-2">
+                <span class="font-semibold">이메일 :</span>
+                <a href="mailto:help@codefarm.co.kr" class="text-blue-600 underline hover:text-blue-800">help@codefarm.co.kr</a>,
+                <span class="font-semibold">Fax :</span> 02-5545-0039(대표), <br><span class="font-semibold">02-6937-0035</span>(세금계산서)
+            </div>
+            <div class="mt-4 mb-2 leading-relaxed">
+                (주)코드팜, 우 : 97800, 부산광역시 해운대구 마린시티 골든빌 3층, 대표 : 김태우<br>
+                사업자등록 : <span class="font-semibold">113-86-25817</span>, 직업정보제공사업 : 부산 해운대 제 <span class="font-semibold">2025-6호</span>,<br>
+                통신판매업 : 제 <span class="font-semibold">2025-부산해운대-1847호</span>
+            </div>
+            <div class="mt-2 font-semibold text-gray-700">
+                Copyright © ㈜코드팜. All rights reserved.
+            </div>
+        </div>
+    </div>
+</footer>
+</body>
+</html>
+
+
+

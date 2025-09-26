@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title>기업회원 마이페이지</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@700;400&family=Noto+Sans+KR:wght@700;400&display=swap"
+          rel="stylesheet">
+    <style>
+        @font-face {
+            font-family: 'GongGothicMedium';
+            src: url('https://fastly.jsdelivr.net/gh/projectnoonnu/noonfonts_20-10@1.0/GongGothicMedium.woff') format('woff');
+            font-weight: normal;
+            font-style: normal;
+        }
+
+        body {
+            font-family: 'GongGothicMedium', 'Noto Sans KR', 'Inter', sans-serif;
+            background: #f7f7f7;
+            position: relative; /* aside의 absolute 위치 기준점을 제공 */
+            min-height: 100vh; /* 푸터가 아래로 가도록 최소 높이 설정 */
+            padding-bottom: 250px; /* 푸터 높이만큼 패딩 추가 (푸터 높이에 따라 조정) */
+            overflow-x: hidden; /* 가로 스크롤 방지 */
+        }
+
+        .logo-text {
+            font-family: 'GongGothicMedium', 'Noto Sans KR', 'Inter', sans-serif;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+        }
+
+        .nav-link {
+            transition: color 0.2s;
+        }
+
+        .nav-link.active, .nav-link:hover {
+            color: #16a34a;
+            font-weight: 700;
+        }
+
+        .job-card {
+            transition: box-shadow 0.2s, border-color 0.2s;
+            border-color: #34b98f;
+        }
+
+        .job-card:hover {
+            box-shadow: 0 4px 24px 0 rgba(22, 163, 74, 0.08);
+            border-color: #1c6a39;
+        }
+
+        /* 자주 묻는 질문 (Accordion) 스타일 - Retained for consistency if needed elsewhere */
+        .accordion-item {
+            border-bottom: 1px solid #e5e7eb; /* gray-200 */
+        }
+
+        .accordion-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 0;
+            cursor: pointer;
+            font-weight: bold;
+            color: #374151; /* gray-700 */
+        }
+
+        .question-wrapper {
+            flex-grow: 1; /* 남은 공간을 모두 차지 */
+            text-align: left; /* 텍스트를 왼쪽 정렬 */
+        }
+
+        .accordion-content {
+            padding: 1rem 0;
+            color: #6b7280; /* gray-500 */
+            display: none; /* 기본적으로 숨김 */
+        }
+
+        .accordion-item.active .accordion-content {
+            display: block;
+        }
+
+        .accordion-icon {
+            transition: transform 0.2s ease-in-out;
+        }
+
+        .accordion-item.active .accordion-icon {
+            transform: rotate(180deg);
+        }
+
+        /* 마이페이지 메뉴 스타일 */
+        .mypage-menu-item {
+            padding: 0.75rem 1.5rem;
+            font-size: 0.99rem;
+            font-weight: 500;
+            color: #4B5563;
+            background-color: transparent;
+            border-left: 4px solid transparent;
+            transition: all 0.15s ease-in-out;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 0.25rem;
+            border-radius: 0.375rem;
+        }
+
+        .mypage-menu-item:hover {
+            color: #1F2937;
+            background-color: #E5E7EB;
+        }
+
+        .mypage-menu-item.active {
+            color: #16A34A;
+            background-color: #F3F4F6;
+            border-left-color: #16A34A;
+            font-weight: 700;
+        }
+
+        /* aside (마이페이지 메뉴) - 화면 왼쪽 바깥에 배치 */
+        .mypage-sidebar {
+            width: 245px; /* aside의 고정 너비 */
+            background-color: white;
+            padding-top: 1.3rem;
+            padding-bottom: 1.5rem;
+            border-radius: 0.5rem;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+
+            position: absolute; /* 절대 위치 지정 */
+            top: 248px;
+            left: calc(50% - (1024px / 2) - 240px - 24px); /* 중앙 영역의 왼쪽 끝 - aside 너비 - gap (1.5rem = 24px) */
+            z-index: 10; /* 다른 요소 위에 오도록 */
+        }
+
+        .mypage-sidebar h3 {
+            margin-bottom: 1rem;
+        }
+
+        /* 마이페이지 본문 콘텐츠 영역 (중앙 정렬) */
+        .mypage-content-wrapper {
+            max-width: 1024px; /* 본문 내용의 최대 너비 */
+            margin-left: auto; /* 중앙 정렬 */
+            margin-right: auto;
+            padding-left: 1rem; /* 좌우 여백 */
+            padding-right: 1rem;
+            padding-top: 2.5rem; /* 상단 여백 */
+            padding-bottom: 2.5rem; /* 하단 여백 */
+            box-sizing: border-box; /* 패딩 포함 너비 계산 */
+        }
+
+        .mypage-content {
+            background-color: white;
+            padding: 2rem;
+            border-radius: 0.5rem;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+            width: 100%; /* 부모(mypage-content-wrapper) 너비를 꽉 채움 */
+        }
+
+        /* 로그인 상태 표시 스타일 */
+        .user-status {
+            font-size: 0.875rem; /* text-sm */
+            color: #4B5563; /* gray-700 */
+            display: flex;
+            /* 세로 정렬을 위쪽으로 변경 */
+            align-items: flex-end; /* 로고와 함께 위쪽으로 정렬 */
+            gap: 0.5rem; /* 항목 간 간격 */
+            /* 전체 블록을 위로 올리기 위한 마진 조정 (필요 시 조절) */
+            margin-top: -94px; /* 이 값을 조절해서 전체를 위로 올리거나 내릴 수 있어! */
+        }
+
+        .user-status a {
+            color: #16A34A; /* green-600 */
+            font-weight: 400; /* semi-bold */
+        }
+
+        .user-status a:hover {
+            text-decoration: underline;
+            color: #1c6a39; /* green-700 hover */
+        }
+
+        .user-status span {
+            color: #9CA3AF; /* gray-400 for separator */
+        }
+
+        /* '도몬님' 부분만 초록색으로 */
+        .user-status .username-green {
+            color: #16A34A; /* green-600 */
+            font-weight: 600; /* bold */
+        }
+
+        /* Common button styles */
+        .btn-primary {
+            @apply bg-blue-600 text-white font-bold py-2 px-4 rounded hover:bg-blue-700 transition duration-150 ease-in-out;
+        }
+
+        .btn-secondary {
+            @apply bg-gray-300 text-gray-800 font-bold py-2 px-4 rounded hover:bg-gray-400 transition duration-150 ease-in-out;
+        }
+
+        .btn-danger {
+            @apply bg-red-600 text-white font-bold py-2 px-4 rounded hover:bg-red-700 transition duration-150 ease-in-out;
+        }
+
+        /* Table specific styles for common data tables */
+        .data-table {
+            @apply min-w-full bg-white border border-gray-300 rounded-lg shadow-md mb-4;
+        }
+
+        .data-table th, .data-table td {
+            @apply px-6 py-3 border-b border-gray-200;
+        }
+
+        .data-table thead th {
+            @apply bg-gray-50 text-gray-700 font-semibold text-left;
+        }
+
+        .data-table tbody td {
+            @apply text-gray-900;
+        }
+
+        .data-table tbody tr:last-child td {
+            @apply border-b-0;
+            /* Remove bottom border for the last row */
+        }
+
+        .data-table tbody tr:hover {
+            @apply bg-gray-50;
+            /* Hover effect for table rows */
+        }
+
+        footer {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 250px; /* 푸터 높이 고정 (body padding-bottom과 일치) */
+        }
+    </style>
+</head>
+<body class="min-h-screen text-gray-800">
+<div th:replace="fragments/navbar :: navbarFragment"></div>
+
+<th:block th:replace="fragments/navbar :: navbarScripts"></th:block>
+
+<aside class="mypage-sidebar">
+    <div class="mb-4 pl-6 pr-6">
+        <a th:href="@{/member/logined}" class="text-blue-600 hover:underline flex items-center gap-1">
+            <img th:src="@{/images/mypageICON.png}" width="25" alt="메인 아이콘">
+            <p>&nbsp;메인화면으로</p>
+        </a>
+    </div>
+
+    <div class="menu-section">
+        <div style="display: flex; align-items: center; justify-content: center;">
+            <img th:src="@{/images/mypageICON2.png}" width="40" style="margin-right: 5px;" alt="마이페이지 아이콘">
+            <h3 class="text-xl font-bold mb-4 pt-4 text-gray-700">
+                &nbsp;마이페이지
+            </h3>
+        </div>
+
+        <nav class="w-full px-4">
+            <ul>
+                <li><a href="#" onclick="showSection('info'); return false;" class="mypage-menu-item active">기업 회원
+                    정보</a></li>
+                <li><a href="#" onclick="showSection('companyinfo'); return false;" class="mypage-menu-item">기업 정보</a>
+                </li>
+                <li><a href="#" onclick="showSection('posts'); return false;" class="mypage-menu-item">공고 관리</a></li>
+                <li><a href="#" onclick="showSection('applicants'); return false;" class="mypage-menu-item">지원자 관리</a>
+                </li>
+                <li><a href="#" onclick="showSection('edit'); return false;" class="mypage-menu-item">회원 정보 수정</a></li>
+            </ul>
+        </nav>
+    </div>
+</aside>
+
+<main class="mypage-content-wrapper">
+    <div class="mypage-content">
+        <div id="info" style="display: block;">
+            <h2 class="text-2xl font-bold mb-6 text-blue-600">기업 가입 정보</h2>
+            <div class="space-y-4 text-lg">
+                <p><strong>기업명:</strong> <span th:text="${member.name}"></span></p>
+                <p><strong>설립일자:</strong> <span th:text="${member.birthDate}"></span></p>
+                <p><strong>전화번호:</strong> <span th:text="${member.phone}"></span></p>
+                <p><strong>주소:</strong> <span th:text="${member.address}"></span></p>
+            </div>
+        </div>
+
+        <div id="companyinfo" style="display: none;">
+            <h2 class="text-2xl font-bold mb-6 text-blue-600">기업 정보</h2>
+            <div class="space-y-4 text-lg bg-white border border-gray-300 rounded-lg shadow-md p-6">
+                <div class="flex border-b border-gray-200 py-2">
+                    <p class="w-1/4 text-gray-700 font-semibold">기업명:</p>
+                    <p class="w-3/4 text-gray-900"><span th:text="${companyInfo.companyName} ?: '-'"></span></p>
+                </div>
+                <div class="flex border-b border-gray-200 py-2">
+                    <p class="w-1/4 text-gray-700 font-semibold">설립일자:</p>
+                    <p class="w-3/4 text-gray-900"><span th:text="${companyInfo.foundedDate} ?: '-'"></span></p>
+                </div>
+                <div class="flex border-b border-gray-200 py-2">
+                    <p class="w-1/4 text-gray-700 font-semibold">직원 수:</p>
+                    <p class="w-3/4 text-gray-900"><span th:text="${companyInfo.employeeCount} ?: '-'"></span></p>
+                </div>
+                <div class="flex border-b border-gray-200 py-2">
+                    <p class="w-1/4 text-gray-700 font-semibold">매출액:</p>
+                    <p class="w-3/4 text-gray-900"><span th:text="${companyInfo.revenue} ?: '-'"></span></p>
+                </div>
+                <div class="flex border-b border-gray-200 py-2">
+                    <p class="w-1/4 text-gray-700 font-semibold">기술 스택:</p>
+                    <p class="w-3/4 text-gray-900"><span th:text="${companyInfo.techStack} ?: '-'"></span></p>
+                </div>
+                <div class="flex border-b border-gray-200 py-2">
+                    <p class="w-1/4 text-gray-700 font-semibold">홈페이지:</p>
+                    <p class="w-3/4">
+                        <a th:if="${companyInfo.homepageUrl}" th:href="${companyInfo.homepageUrl}"
+                           th:text="${companyInfo.homepageUrl}" target="_blank" class="text-blue-600 hover:underline">홈페이지
+                            방문</a>
+                        <span th:unless="${companyInfo.homepageUrl}">-</span>
+                    </p>
+                </div>
+                <div class="flex border-b border-gray-200 py-2">
+                    <p class="w-1/4 text-gray-700 font-semibold">전화번호:</p>
+                    <p class="w-3/4 text-gray-900"><span th:text="${member.phone} ?: '-'"></span></p>
+                </div>
+                <div class="flex border-b border-gray-200 py-2">
+                    <p class="w-1/4 text-gray-700 font-semibold">주소:</p>
+                    <p class="w-3/4 text-gray-900"><span th:text="${companyInfo.address} ?: '-'"></span></p>
+                </div>
+                <div class="flex py-2"><p class="w-1/4 text-gray-700 font-semibold">기업 소개:</p>
+                    <p class="w-3/4 text-gray-900"><span th:text="${companyInfo.description} ?: '-'"></span></p>
+                </div>
+            </div>
+
+            <div class="mt-8 flex justify-end space-x-2">
+                <div th:if="${companyInfo != null and companyInfo.companyName != null}">
+                    <button
+                            type="button"
+                            class="w-48 bg-blue-500 hover:bg-blue-600 text-white py-2 rounded-md text-xl font-normal flex items-center justify-center space-x-2 transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-gray-300"
+                            th:attr="onclick=|location.href='/company/modify?memberNo=${member.memberNo}'|"
+                    >
+                        기업 소개 수정
+                    </button>
+                </div>
+
+                <div th:unless="${companyInfo != null and companyInfo.companyName != null}">
+                    <button
+                            type="button"
+                            class="w-48 bg-blue-500 hover:bg-blue-600 text-white py-2 rounded-md text-xl font-normal flex items-center justify-center space-x-2 transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-gray-300"
+                            th:attr="onclick=|location.href='/company/register?memberNo=${member.memberNo}'|"
+                    >
+                        기업 소개 등록
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div id="posts" style="display: none;">
+            <div style="display: flex; align-items: center; justify-content: left;">
+                <img th:src="@{/images/postmanageICON.png}" width="50" style="margin-right: 5px;" alt="공고 관리 아이콘">
+                <h1 class="text-2xl font-bold mb-4 pt-4 text-blue-600">
+                    &nbsp;공고 관리
+                </h1>
+            </div>
+            <div class="container mx-auto mt-8">
+                <div th:if="${#lists.isEmpty(posts)}" class="text-gray-600">
+                    <p>등록된 공고가 없습니다.</p>
+                </div>
+                <div th:unless="${#lists.isEmpty(posts)}">
+                    <table class="min-w-full bg-white border border-gray-200 shadow-sm rounded-lg overflow-hidden border-collapse">
+                        <thead>
+                        <tr class="bg-gray-100 border-b border-gray-200">
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider border-r border-gray-200">
+                                제목
+                            </th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider border-r border-gray-200">
+                                급여
+                            </th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider border-r border-gray-200">
+                                주소
+                            </th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider border-r border-gray-200">
+                                마감일
+                            </th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider border-r border-gray-200">
+                                등록일
+                            </th>
+                            <th class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                관리
+                            </th>
+                        </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-200">
+                        <tr th:each="post : ${posts}" class="bg-white hover:bg-gray-50">
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-blue-600 hover:text-blue-800 underline border-r border-gray-200"
+                                th:text="${post.title}"></td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 border-r border-gray-200"
+                                th:text="${post.salary}"></td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 border-r border-gray-200"
+                                th:text="${post.location}"></td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-red-500 border-r border-gray-200"
+                                th:text="${#temporals.format(post.deadline, 'yyyy-MM-dd')}"></td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 border-r border-gray-200"
+                                th:text="${#temporals.format(post.postedDate, 'yyyy-MM-dd')}"></td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                                <a th:href="@{'/post/read/' + ${post.postId}}"
+                                   class="text-green-500 hover:text-green-700">보기</a> |
+                                <a th:href="@{'/post/modify/' + ${post.postId}}"
+                                   class="text-blue-500 hover:text-blue-700">수정</a> |
+                                <form th:action="@{'/post/remove/' + ${post.postId}}" method="post"
+                                      style="display:inline;" onsubmit="return confirm('정말 삭제하시겠습니까?');">
+                                    <button type="submit" class="text-red-500 hover:text-red-700 focus:outline-none">
+                                        삭제
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="mt-4 flex justify-end">
+                    <button onclick="location.href='/post/register'" class="
+                w-48
+                bg-red-500
+                hover:bg-red-600
+                text-white
+                py-2
+                rounded-md
+                text-xl
+                font-normal
+                flex items-center justify-center
+                space-x-2
+                transition-colors duration-200
+                focus:outline-none focus:ring-2 focus:ring-gray-300
+            "> 새 공고 등록
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div id="applicants" style="display: none;">
+            <div style="display: flex; align-items: center; justify-content: left;">
+                <img th:src="@{/images/applicationICON.png}" width="50" style="margin-right: 5px;" alt="지원자 관리 아이콘">
+                <h1 class="text-2xl font-bold mb-4 pt-4 text-blue-600">
+                    &nbsp;지원자 관리
+                </h1>
+            </div>
+            <div class="container mx-auto mt-8">
+                <h2 class="text-2xl font-bold mb-4 text-gray-800">지원자 목록</h2>
+                <div th:if="${#lists.isEmpty(applicants)}" class="text-gray-600">
+                    <p>지원자가 없습니다.</p>
+                </div>
+                <div th:unless="${#lists.isEmpty(applicants)}">
+                    <table class="min-w-full bg-white border border-gray-400 shadow-sm rounded-lg overflow-hidden border-collapse">
+                        <thead>
+                        <tr class="bg-gray-100">
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider border-r border-gray-200">
+                                공고 제목
+                            </th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider border-r border-gray-200">
+                                지원자 이름
+                            </th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider border-r border-gray-200">
+                                전화번호
+                            </th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider border-r border-gray-200">
+                                지원일
+                            </th>
+                            <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                이력서
+                            </th>
+                        </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-200">
+                        <tr th:each="app : ${applicants}" class="bg-white hover:bg-gray-50">
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-blue-600 hover:text-blue-800 underline border-r border-gray-200">
+                                <a th:href="@{'/post/read/' + ${app.postId}}" th:text="${app.postTitle}">공고 제목</a>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 border-r border-gray-200"
+                                th:text="${app.applicantName}"></td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 border-r border-gray-200"
+                                th:text="${app.applicantPhone}"></td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 border-r border-gray-200"
+                                th:text="${#temporals.format(app.submittedAt, 'yyyy-MM-dd')}"></td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm">
+                                <span th:if="${app.filePath == null}">없음</span>
+                                <a th:if="${app.filePath != null}" th:href="@{${app.filePath}}" target="_blank"
+                                   class="text-blue-600 hover:underline">다운로드</a>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+
+                <div id="post-detail-box"
+                     class="hidden mt-8 p-6 bg-gray-50 border border-gray-200 rounded-lg shadow-sm">
+                    <h3 class="text-xl font-bold mb-4 text-gray-800"> 공고 상세</h3>
+                    <p class="mb-2"><strong>제목:</strong> <span id="post-title" class="text-gray-700"></span></p>
+                    <p class="mb-2"><strong>설명:</strong> <span id="post-description" class="text-gray-700"></span></p>
+                    <p class="mb-2"><strong>마감일:</strong> <span id="post-deadline" class="text-gray-700"></span></p>
+                    <button onclick="document.getElementById('post-detail-box').style.display='none';"
+                            class="btn-secondary mt-4">닫기
+                    </button>
+                </div>
+            </div>
+            </div>
+
+            <div id="edit" style="display: none;">
+                <div style="display: flex; align-items: center; justify-content: left;">
+                    <img th:src="@{/images/InfoModifyICON.png}" width="50" style="margin-right: 5px;" alt="회원정보 수정 아이콘">
+                    <h1 class="text-2xl font-bold mb-4 pt-4 text-green-600">
+                        &nbsp;회원 정보 수정
+                    </h1>
+                </div>
+                <div class="flex space-x-4 p-3">
+                    <button onclick="location.href='/member/modify'"
+                            class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-6 rounded focus:outline-none focus:shadow-outline">
+                        회원 정보 수정
+                    </button>
+                    <button onclick="location.href='/member/password-change'"
+                            class="bg-red-500 hover:bg-red-700 text-white font-bold py-2 px-6 rounded focus:outline-none focus:shadow-outline">
+                        비밀번호 변경
+                    </button>
+                </div>
+            </div>
+        </div>
+</main>
+
+<footer class="w-full bg-gray-50 border-t border-gray-200 pt-12 pb-8">
+    <div class="max-w-5xl mx-auto px-4 ml-41 flex flex-col md:flex-row gap-8 md:gap-12 items-start">
+        <div class="flex-shrink-0 w-full md:w-80 flex items-center justify-center md:justify-start">
+            <div class="w-80 h-48 rounded-xl flex items-center justify-center">
+                <img th:src="@{/images/CodeFarmLOGO.png}" alt="CodeFarm Logo" class="object-contain"/>
+            </div>
+        </div>
+        <div class="flex-1 text-gray-800 text-base">
+            <div class="mb-2">
+                <span class="font-bold text-lg">CodeFarm</span>
+                <span class="ml-2">고객센터 <span class="font-semibold">02-7777-5000</span> <span
+                        class="text-gray-500 text-sm">(평일 09:00~19:00, 주말·공휴일 휴무)</span></span>
+            </div>
+            <div class="mb-2">
+                <span class="font-semibold">이메일 :</span>
+                <a href="mailto:help@codefarm.co.kr" class="text-blue-600 underline hover:text-blue-800">help@codefarm.co.kr</a>,
+                <span class="font-semibold">Fax :</span> 02-5545-0039(대표), <br><span
+                    class="font-semibold">02-6937-0035</span>(세금계산서)
+            </div>
+            <div class="mt-4 mb-2 leading-relaxed">
+                (주)코드팜, 우 : 97800, 부산광역시 해운대구 마린시티 골든빌 3층, 대표 : 김태우<br>
+                사업자등록 : <span class="font-semibold">113-86-25817</span>, 직업정보제공사업 : 부산 해운대 제 <span
+                    class="font-semibold">2025-6호</span>,<br>
+                통신판매업 : 제 <span class="font-semibold">2025-부산해운대-1847호</span>
+            </div>
+            <div class="mt-2 font-semibold text-gray-700">
+                Copyright © ㈜코드팜. All rights reserved.
+            </div>
+        </div>
+    </div>
+</footer>
+
+<script>
+    // Mypage menu activation and section display
+    document.addEventListener('DOMContentLoaded', () => {
+        const menuItems = document.querySelectorAll('.mypage-menu-item');
+
+        function activateMenuItem(clickedItem) {
+            menuItems.forEach(item => item.classList.remove('active'));
+            clickedItem.classList.add('active');
+        }
+
+        menuItems.forEach(item => {
+            item.addEventListener('click', (event) => {
+                event.preventDefault(); // Prevent default link behavior
+                const targetSectionId = event.currentTarget.getAttribute('onclick').match(/'(.*?)'/)[1];
+                showSection(targetSectionId);
+                activateMenuItem(event.currentTarget);
+            });
+        });
+
+        // Set initial active menu item based on URL hash or default
+        const initialSection = window.location.hash ? window.location.hash.substring(1) : 'info';
+        showSection(initialSection);
+        const activeItem = document.querySelector(`.mypage-menu-item[onclick*="'${initialSection}'"]`);
+        if (activeItem) {
+            activateMenuItem(activeItem);
+        } else {
+            // Default to 'info' if no hash or invalid hash
+            const defaultActiveItem = document.querySelector('.mypage-menu-item:first-child');
+            if (defaultActiveItem) {
+                activateMenuItem(defaultActiveItem);
+            }
+        }
+    });
+
+    function showSection(id) {
+        document.querySelectorAll('.mypage-content > div').forEach(div => div.style.display = 'none');
+        document.getElementById(id).style.display = 'block';
+        window.location.hash = id; // Update URL hash for direct linking
+    }
+
+    function showPostDetail(postId) {
+        fetch('/api/post/' + postId)
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('Network response was not ok');
+                }
+                return response.json();
+            })
+            .then(data => {
+                document.getElementById('post-title').innerText = data.title;
+                document.getElementById('post-description').innerText = data.description;
+                document.getElementById('post-deadline').innerText = data.deadline; // Assuming deadline is already formatted
+                document.getElementById('post-detail-box').classList.remove('hidden');
+            })
+            .catch(err => {
+                alert("공고 정보를 불러오지 못했습니다. 오류: " + err.message);
+                console.error("Fetch error:", err);
+            });
+    }
+</script>
+</body>
+</html>

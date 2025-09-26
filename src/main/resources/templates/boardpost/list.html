@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>게시글 목록</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@700;400&family=Noto+Sans+KR:wght@700;400&display=swap" rel="stylesheet">
+    <style>
+        @font-face {
+            font-family: 'GongGothicMedium';
+            src: url('https://fastly.jsdelivr.net/gh/projectnoonnu/noonfonts_20-10@1.0/GongGothicMedium.woff') format('woff');
+            font-weight: normal;
+            font-style: normal;
+        }
+        body {
+            font-family: 'GongGothicMedium', 'Noto Sans KR', 'Inter', sans-serif;
+            background: #f7f7f7;
+        }
+        .logo-text {
+            font-family: 'GongGothicMedium', 'Noto Sans KR', 'Inter', sans-serif;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+        }
+        .nav-link {
+            transition: color 0.2s;
+        }
+        .nav-link.active, .nav-link:hover {
+            color: #16a34a;
+            font-weight: 700;
+        }
+        .job-card {
+            transition: box-shadow 0.2s, border-color 0.2s;
+            border-color: #34b98f;
+        }
+        .job-card:hover {
+            box-shadow: 0 4px 24px 0 rgba(22,163,74,0.08);
+            border-color: #1c6a39;
+        }
+
+        /* Custom styles for pagination active state */
+        .pagination .active .page-link {
+            background-color: #16a34a; /* Tailwind green-600 */
+            border-color: #16a34a;
+            color: white;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body class="min-h-screen text-gray-800">
+<!-- Header -->
+<!-- Navigation -->
+<!-- navbar fragment 불러오기 -->
+<div th:replace="fragments/navbar :: navbarFragment"></div>
+
+<!-- script fragment 불러오기 -->
+<th:block th:replace="fragments/navbar :: navbarScripts"></th:block>
+<main class="max-w-6xl mx-auto px-4 py-10">
+    <section class="bg-white p-6 rounded-lg shadow-lg">
+        <div class="flex justify-between items-center mb-6">
+            <h2 class="text-2xl font-bold text-blue-600 flex items-center">
+                자유게시판
+            </h2>
+            <a th:href="@{/boardpost/register}" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded transition-colors duration-200">
+                새 게시글 작성 <span class="ml-1 text-sm">+</span>
+            </a>
+        </div>
+
+        <div class="mb-8">
+            <form action="/boardpost/list" method="get" class="flex flex-col md:flex-row gap-4 items-center">
+                <input type="hidden" name="page" value="1">
+                <input type="hidden" name="size" th:value="${responseDTO.size}">
+
+                <select class="border border-gray-300 rounded-md px-3 py-2 text-gray-700 focus:ring-blue-500 focus:border-blue-500" name="type">
+                    <option value="t" th:selected="${pageRequestDTO.type == 't'}">제목</option>
+                    <option value="c" th:selected="${pageRequestDTO.type == 'c'}">내용</option>
+                    <option value="w" th:selected="${pageRequestDTO.type == 'w'}">작성자</option>
+                    <option value="tc" th:selected="${pageRequestDTO.type == 'tc'}">제목 + 내용</option>
+                    <option value="tcw" th:selected="${pageRequestDTO.type == 'tcw'}">제목 + 내용 + 작성자</option>
+                </select>
+                <input type="text" class="flex-1 border border-gray-300 rounded-md px-3 py-2 text-gray-700 focus:ring-blue-500 focus:border-blue-500" name="keyword" th:value="${pageRequestDTO.keyword}" placeholder="검색어를 입렵하세요">
+                <button type="submit" class="bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded transition-colors duration-200">
+                    검색
+                </button>
+            </form>
+        </div>
+
+        <h3 class="text-xl font-bold text-gray-800 mb-4 pb-2 border-b-2 border-green-600 flex items-center">
+            게시글
+        </h3>
+        <div class="overflow-x-auto bg-gray-50 p-4 rounded-lg">
+            <table class="min-w-full bg-white border border-gray-200 divide-y divide-gray-200">
+                <thead>
+                <tr>
+                    <th class="px-6 py-3 bg-gray-100 text-left text-xm font-medium text-gray-500 uppercase tracking-wider">No</th>
+                    <th class="px-6 py-3 bg-gray-100 text-left text-xm font-medium text-gray-500 uppercase tracking-wider">제목</th>
+                    <th class="px-6 py-3 bg-gray-100 text-left text-xm font-medium text-gray-500 uppercase tracking-wider">작성자</th>
+                    <th class="px-6 py-3 bg-gray-100 text-left text-xm font-medium text-gray-500 uppercase tracking-wider">작성일</th>
+                    <th class="px-6 py-3 bg-gray-100 text-left text-xm font-medium text-gray-500 uppercase tracking-wider">댓글 수</th>
+                </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-200">
+                <tr th:each="dto : ${responseDTO.dtoList}"
+                    th:classappend="${dto.notice} ? 'bg-red-50 font-bold' : ''">
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                        <span th:if="${dto.notice}" class="px-6 py-4 whitespace-nowrap text-base font-bold text-red-500">공지</span>
+                        <span th:unless="${dto.notice}" th:text="${dto.postId}"></span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600 hover:underline cursor-pointer">
+                        <a th:href="@{/boardpost/view/{postId}(postId=${dto.postId})}"
+                           th:text="${dto.title}"></a>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500" th:text="${dto.writerName}"></td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500" th:text="${#temporals.format(dto.createdAt, 'yyyy-MM-dd HH:mm')}"></td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500" th:text="${dto.commentCount}"></td>
+                </tr>
+                <tr th:if="${responseDTO.dtoList.isEmpty()}">
+                    <td colspan="5" class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 text-center">게시글이 없습니다.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="flex justify-center mt-8">
+            <nav class="relative z-0 inline-flex rounded-md shadow-sm -space-x-px" aria-label="Pagination">
+
+                <!-- 이전 버튼 -->
+                <a th:if="${responseDTO.prev}"
+                   th:href="@{/boardpost/list(
+                page=${responseDTO.start - 1},
+                size=${responseDTO.size},
+                type=${responseDTO.type},
+                keyword=${responseDTO.keyword}
+           )}"
+                   class="relative inline-flex items-center justify-center w-10 h-10 border border-gray-300 bg-white text-gray-700 text-sm font-medium hover:bg-gray-50 rounded-l-md">
+                    <span class="sr-only">Previous</span>
+                    <svg class="h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                        <path fill-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" clip-rule="evenodd" />
+                    </svg>
+                </a>
+
+                <!-- 페이지 번호 -->
+                <a th:each="i : ${#numbers.sequence(responseDTO.start, responseDTO.end)}"
+                   th:href="@{/boardpost/list(
+                page=${i},
+                size=${responseDTO.size},
+                type=${responseDTO.type},
+                keyword=${responseDTO.keyword}
+           )}"
+                   th:classappend="${i == responseDTO.page} ? 'bg-green-600 border-green-600 text-white font-bold' : 'border-gray-300 bg-white text-gray-700 hover:bg-gray-50'"
+                   class="relative inline-flex items-center justify-center w-10 h-10 border text-sm font-medium">
+                    <span th:text="${i}"></span>
+                </a>
+
+                <!-- 다음 버튼 -->
+                <a th:if="${responseDTO.next}"
+                   th:href="@{/boardpost/list(
+                page=${responseDTO.end + 1},
+                size=${responseDTO.size},
+                type=${responseDTO.type},
+                keyword=${responseDTO.keyword}
+           )}"
+                   class="relative inline-flex items-center justify-center w-10 h-10 border border-gray-300 bg-white text-gray-700 text-sm font-medium hover:bg-gray-50 rounded-r-md">
+                    <span class="sr-only">Next</span>
+                    <svg class="h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                        <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd" />
+                    </svg>
+                </a>
+
+            </nav>
+        </div>
+    </section>
+</main>
+
+<footer class="w-full bg-gray-50 border-t border-gray-200 pt-12 pb-8">
+    <div class="max-w-5xl mx-auto px-4 ml-41 flex flex-col md:flex-row gap-8 md:gap-12 items-start">
+        <div class="flex-shrink-0 w-full md:w-80 flex items-center justify-center md:justify-start">
+            <div class="w-80 h-48 rounded-xl flex items-center justify-center">
+                <img src="/images/CodeFarmLOGO.png" alt="CodeFarm Logo" class="object-contain" />
+            </div>
+        </div>
+        <div class="flex-1 text-gray-800 text-base">
+            <div class="mb-2">
+                <span class="font-bold text-lg">CodeFarm</span>
+                <span class="ml-2">고객센터 <span class="font-semibold">02-7777-5000</span> <span class="text-gray-500 text-sm">(평일 09:00~19:00, 주말·공휴일 휴무)</span></span>
+            </div>
+            <div class="mb-2">
+                <span class="font-semibold">이메일 :</span>
+                <a href="mailto:help@codefarm.co.kr" class="text-blue-600 underline hover:text-blue-800">help@codefarm.co.kr</a>,
+                <span class="font-semibold">Fax :</span> 02-5545-0039(대표), <br><span class="font-semibold">02-6937-0035</span>(세금계산서)
+            </div>
+            <div class="mt-4 mb-2 leading-relaxed">
+                (주)코드팜, 우 : 97800, 부산광역시 해운대구 마린시티 골든빌 3층, 대표 : 김태우<br>
+                사업자등록 : <span class="font-semibold">113-86-25817</span>, 직업정보제공사업 : 부산 해운대 제 <span class="font-semibold">2025-6호</span>,<br>
+                통신판매업 : 제 <span class="font-semibold">2025-부산해운대-1847호</span>
+            </div>
+            <div class="mt-2 font-semibold text-gray-700">
+                Copyright © ㈜코드팜. All rights reserved.
+            </div>
+        </div>
+    </div>
+</footer>
+</body>
+</html>
